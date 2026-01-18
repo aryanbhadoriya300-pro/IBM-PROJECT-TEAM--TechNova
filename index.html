@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Byte • News Dashboard</title>
+    <style>
+        /* GREYISH THEME VARIABLES */
+        :root {
+            --bg-body: #0f172a;
+            --bg-nav: #1e293b;
+            --text-main: #f1f5f9;
+            --accent: #94a3b8;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --btn-bg: #475569;
+            --header-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .light-theme {
+            --bg-body: #f8fafc;
+            --bg-nav: #ffffff;
+            --text-main: #0f172a;
+            --accent: #64748b;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --btn-bg: #1e293b;
+            --header-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* HEADER & NAVIGATION */
+        header { 
+            background: var(--bg-nav); 
+            color: var(--text-main); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            box-shadow: var(--header-shadow);
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .top-bar { 
+            max-width: 1200px; margin: 0 auto; padding: 1rem; 
+            display: flex; justify-content: space-between; align-items: center; 
+        }
+        
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -1px; }
+
+        .cat-nav { 
+            background: var(--bg-nav);
+            overflow-x: auto; white-space: nowrap;
+            border-top: 1px solid var(--card-border);
+        }
+        .cat-container { max-width: 1200px; margin: 0 auto; display: flex; gap: 8px; padding: 10px; }
+        .cat-link { 
+            color: var(--text-main); text-decoration: none; padding: 6px 16px; border-radius: 6px; 
+            font-size: 0.85rem; font-weight: 500; transition: 0.2s; cursor: pointer;
+            opacity: 0.7;
+        }
+        .cat-link:hover, .cat-link.active { opacity: 1; background: var(--btn-bg); color: white; }
+
+        /* SETTINGS PANEL */
+        #settingsPanel {
+            position: fixed; right: -320px; top: 0; width: 320px; height: 100%;
+            background: var(--bg-nav); border-left: 1px solid var(--card-border);
+            padding: 2rem; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000;
+        }
+        #settingsPanel.open { right: 0; }
+
+        .settings-tab { margin-bottom: 2rem; }
+        .settings-tab h4 { margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+
+        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .theme-btn { 
+            padding: 12px; border: 1px solid var(--card-border); border-radius: 8px;
+            background: var(--card-bg); color: var(--text-main); cursor: pointer; font-size: 0.8rem;
+        }
+        .theme-btn.active { background: var(--btn-bg); color: white; border-color: var(--btn-bg); }
+
+        /* MAIN CONTENT */
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; min-height: 70vh; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        
+        .card { 
+            background: var(--card-bg); border: 1px solid var(--card-border); 
+            border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-body { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-size: 1.1rem; line-height: 1.4; margin-bottom: 12px; font-weight: 700; }
+        
+        .card-desc { 
+            font-size: 0.9rem; 
+            color: var(--accent); 
+            margin-bottom: 1.5rem; 
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-more {
+            display: inline-block;
+            margin-top: auto;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-bottom: 2px solid var(--btn-bg);
+            padding-bottom: 2px;
+            width: fit-content;
+        }
+
+        footer { text-align: center; padding: 4rem 2rem; border-top: 1px solid var(--card-border); margin-top: 4rem; opacity: 0.5; font-size: 0.8rem; }
+
+        input#searchInput {
+            background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main);
+            padding: 8px 16px; border-radius: 20px; outline: none; width: 200px;
+        }
+
+        .close-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="logo">The Daily Byte</div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <input type="text" id="searchInput" placeholder="Search news...">
+                <button onclick="toggleSettings()" style="background: none; border: none; color: var(--text-main); font-size: 1.2rem; cursor: pointer;">⚙️</button>
+            </div>
+        </div>
+        <div class="cat-nav">
+            <div class="cat-container" id="categoryList">
+                <span class="cat-link active" onclick="changeCategory('general', this)">General</span>
+                <span class="cat-link" onclick="changeCategory('business', this)">Business</span>
+                <span class="cat-link" onclick="changeCategory('technology', this)">Technology</span>
+                <span class="cat-link" onclick="changeCategory('science', this)">Science</span>
+                <span class="cat-link" onclick="changeCategory('health', this)">Health</span>
+                <span class="cat-link" onclick="changeCategory('sports', this)">Sports</span>
+                <span class="cat-link" onclick="changeCategory('entertainment', this)">Entertainment</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="settingsPanel">
+        <button class="close-btn" onclick="toggleSettings()">&times;</button>
+        <h3 style="margin-bottom: 2rem; font-weight: 800;">Settings</h3>
+        
+        <div class="settings-tab">
+            <h4>Language</h4>
+            <select id="langSelect" onchange="refreshNews()" style="width: 100%; padding: 12px; border-radius: 8px; background: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border);">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+            </select>
+        </div>
+
+        <div class="settings-tab">
+            <h4>Display Theme</h4>
+            <div class="theme-grid">
+                <button class="theme-btn active" id="darkBtn" onclick="setBaseTheme('dark')">Slate Dark</button>
+                <button class="theme-btn" id="lightBtn" onclick="setBaseTheme('light')">Pure Light</button>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <h2 id="sectionTitle" style="margin-bottom: 2rem; font-weight: 800;">Top Headlines</h2>
+        <div id="newsGrid" class="grid"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 The Daily Byte • Clean News Dashboard</p>
+    </footer>
+
+    <script>
+        const NEWS_KEY = "1024d209bf8d41c49867b870b8df178b";
+        let currentCategory = 'general';
+
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('open');
+        }
+
+        function setBaseTheme(mode) {
+            const darkBtn = document.getElementById('darkBtn');
+            const lightBtn = document.getElementById('lightBtn');
+            if(mode === 'light') {
+                document.body.classList.add('light-theme');
+                lightBtn.classList.add('active');
+                darkBtn.classList.remove('active');
+            } else {
+                document.body.classList.remove('light-theme');
+                darkBtn.classList.add('active');
+                lightBtn.classList.remove('active');
+            }
+        }
+
+        async function fetchNews(query = '', category = 'general') {
+            const lang = document.getElementById('langSelect').value;
+            const grid = document.getElementById('newsGrid');
+            grid.innerHTML = "<p style='grid-column: 1/-1; text-align: center; opacity: 0.5;'>Loading stories...</p>";
+
+            let url = `https://newsapi.org/v2/top-headlines?country=${lang === 'en' ? 'us' : 'in'}&category=${category}&apiKey=${NEWS_KEY}`;
+            if(query) url = `https://newsapi.org/v2/everything?q=${query}&language=${lang}&apiKey=${NEWS_KEY}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                renderNews(data.articles || []);
+            } catch (err) {
+                grid.innerHTML = "<p>API Connection Failed.</p>";
+            }
+        }
+
+        function renderNews(articles) {
+            const grid = document.getElementById('newsGrid');
+            if(!articles.length) {
+                grid.innerHTML = "<p>No results found.</p>";
+                return;
+            }
+            grid.innerHTML = articles.map(art => `
+                <article class="card">
+                    <img src="${art.urlToImage || 'https://images.unsplash.com/photo-1585829365234-784c7c6c4b54?w=500'}" alt="News">
+                    <div class="card-body">
+                        <h3 class="card-title">${art.title}</h3>
+                        <p class="card-desc">${art.description || 'No description available for this story.'}</p>
+                        <a href="${art.url}" target="_blank" class="read-more">Read Full Article →</a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function changeCategory(cat, el) {
+            document.querySelectorAll('.cat-link').forEach(link => link.classList.remove('active'));
+            el.classList.add('active');
+            currentCategory = cat;
+            document.getElementById('sectionTitle').innerText = cat.charAt(0).toUpperCase() + cat.slice(1);
+            fetchNews('', cat);
+        }
+
+        function refreshNews() {
+            fetchNews('', currentCategory);
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') fetchNews(e.target.value);
+        });
+
+        fetchNews();
+    </script>
+</body>
+</html>
