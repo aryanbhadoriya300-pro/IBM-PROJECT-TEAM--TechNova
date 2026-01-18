@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Daily Byte • News Dashboard</title>
     <style>
-        /* GREYISH THEME VARIABLES */
+    
         :root {
             --bg-body: #0f172a;
             --bg-nav: #1e293b;
@@ -35,8 +35,6 @@
             color: var(--text-main);
             transition: background 0.3s, color 0.3s;
         }
-
-        /* HEADER & NAVIGATION */
         header { 
             background: var(--bg-nav); 
             color: var(--text-main); 
@@ -67,7 +65,7 @@
         }
         .cat-link:hover, .cat-link.active { opacity: 1; background: var(--btn-bg); color: white; }
 
-        /* SETTINGS PANEL */
+
         #settingsPanel {
             position: fixed; right: -320px; top: 0; width: 320px; height: 100%;
             background: var(--bg-nav); border-left: 1px solid var(--card-border);
@@ -85,7 +83,7 @@
         }
         .theme-btn.active { background: var(--btn-bg); color: white; border-color: var(--btn-bg); }
 
-        /* MAIN CONTENT */
+
         main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; min-height: 70vh; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
         
